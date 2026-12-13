@@ -1,3 +1,5 @@
+import math
+
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LinearRegression
@@ -34,6 +36,12 @@ def train_polynomial_regression(X: np.array, y: np.array, degree: int):
     Returns:
     tuple: Trained model and polynomial feature transformer.
     """
+    X = X.reshape(-1, 1)
+    poly = PolynomialFeatures(degree)
+    poly.fit(X, y)
+
+    model = LinearRegression()
+    model.fit(poly.transform(X), y)
 
     return model, poly
 
@@ -50,7 +58,9 @@ def predict_prices(model: LinearRegression, poly: PolynomialFeatures, X: np.arra
     Returns:
     np.array: Predicted prices.
     """
+    X = X.reshape(-1, 1)
 
+    X_poly = poly.transform(X)
     return model.predict(X_poly)
 
 
@@ -65,7 +75,9 @@ def evaluate_model(y_true: np.array, y_pred: np.array):
     Returns:
     dict: Evaluation metrics.
     """
-
+    mae = mean_absolute_error(y_true, y_pred)
+    mse = mean_squared_error(y_true, y_pred)
+    rmse = math.sqrt(mse)
     return {"MAE": mae, "MSE": mse, "RMSE": rmse}
 
 
